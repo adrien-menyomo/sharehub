@@ -25,7 +25,15 @@ const resources = [
     owner: "Adrien",
     location: "Douala",
     status: "Available"
-  }
+  },
+  {
+  id: 4,
+  name: "Computer Networking Textbook",
+  category: "Books",
+  owner: "Clement",
+  location: "Douala",
+  status: "Available"
+}
 ]
 
 const initialRequests = [

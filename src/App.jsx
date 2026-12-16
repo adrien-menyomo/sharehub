@@ -1,40 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
-
-const resources = [
-  {
-    id: 1,
-    name: "JavaScript Programming Book",
-    category: "Books",
-    owner: "Queen",
-    location: "Douala",
-    status: "Available"
-  },
-  {
-    id: 2,
-    name: "Scientific Calculator",
-    category: "Electronics",
-    owner: "DES",
-    location: "Douala",
-    status: "Available"
-  },
-  {
-    id: 3,
-    name: "HP Laptop",
-    category: "Computers",
-    owner: "Adrien",
-    location: "Douala",
-    status: "Available"
-  },
-  {
-  id: 4,
-  name: "Computer Networking Textbook",
-  category: "Books",
-  owner: "Clement",
-  location: "Douala",
-  status: "Available"
-}
-]
 
 const initialRequests = [
   {
@@ -64,6 +29,23 @@ const initialRequests = [
 ]
 
 function App() {
+  const [resources, setResources] = useState([])
+  const [loadingResources, setLoadingResources] = useState(true)
+  const [resourceError, setResourceError] = useState('')
+
+  useEffect(() => {
+    fetch("http://localhost:3000/resources")
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Could not load resources")
+        }
+        return response.json()
+      })
+      .then(data => setResources(data))
+      .catch(() => setResourceError("Could not load resources. Is the backend running?"))
+      .finally(() => setLoadingResources(false))
+  }, [])
+
   const [searchTerm, setSearchTerm] = useState('')
   const [requests, setRequests] = useState(initialRequests)
   const [selectedResource, setSelectedResource] = useState(null)
@@ -296,14 +278,13 @@ const filteredResources = resources.filter((resource) => {
       ))}
     </div>
 
-    {filteredResources.length === 0 && (
+    {loadingResources && <p>Loading resources...</p>}
+    {resourceError && <p>{resourceError}</p>}
+    {!loadingResources && !resourceError && filteredResources.length === 0 && (
       <p>No resources found. Try another search.</p>
     )}
   </>
 )}
-  {filteredResources.length === 0 && (
-        <p>No resources found matching your criteria.</p>
-  )}
 </section>
 
 <section className="requests-section" id="requests">
